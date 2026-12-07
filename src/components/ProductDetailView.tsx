@@ -536,7 +536,13 @@ export const ProductDetailView: React.FC = () => {
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-zinc-400 hover:text-[#111111] dark:hover:text-[#F5F4F0] border-b border-current pb-0.5 cursor-pointer"
                     >
                       <Ruler className="w-3.5 h-3.5" />
-                      <span>Size Guide</span>
+                      <span>
+                        {selectedProduct.id === 'sparta-002' ||
+                        (/flare|pant|trouser/i.test(selectedProduct.name) &&
+                          !/short/i.test(selectedProduct.name))
+                          ? 'Size Chart'
+                          : 'Size Guide'}
+                      </span>
                     </button>
                   )}
               </div>
@@ -827,12 +833,18 @@ export const ProductDetailView: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full sm:max-w-lg bg-[#FAF9F6] dark:bg-[#101014] border border-stone-200 dark:border-zinc-800 p-6 sm:p-8"
+              className="relative w-full sm:max-w-xl bg-[#FAF9F6] dark:bg-[#101014] border border-stone-200 dark:border-zinc-800 p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="font-display text-2xl text-[#111111] dark:text-[#F5F4F0]">
-                  Size Reference
-                </h3>
+                <div>
+                  <h3 className="font-display text-2xl text-[#111111] dark:text-[#F5F4F0]">
+                    {selectedProduct.id === 'sparta-002' ||
+                    (/flare|pant|trouser/i.test(selectedProduct.name) &&
+                      !/short/i.test(selectedProduct.name))
+                      ? 'Formal Flare Pant — Size Chart'
+                      : 'Size Reference'}
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsSizeGuideOpen(false)}
@@ -859,6 +871,65 @@ export const ProductDetailView: React.FC = () => {
                     <tr><td className="py-2.5">44</td><td className="py-2.5">9.5</td><td className="py-2.5">28.0 cm</td></tr>
                   </tbody>
                 </table>
+              ) : selectedProduct.id === 'sparta-002' ||
+                (/flare|pant|trouser/i.test(selectedProduct.name) &&
+                  !/short/i.test(selectedProduct.name)) ? (
+                <div className="space-y-5">
+                  <div className="overflow-hidden border border-stone-300 dark:border-zinc-700">
+                    <table className="w-full text-center text-xs sm:text-sm border-collapse">
+                      <thead>
+                        <tr className="border-b border-stone-300 dark:border-zinc-700 bg-stone-100/80 dark:bg-zinc-900/70 text-[#111111] dark:text-zinc-200">
+                          <th className="py-2.5 px-2 font-semibold tracking-wider border-r border-stone-300 dark:border-zinc-700">SIZE</th>
+                          <th className="py-2.5 px-2 font-semibold tracking-wider border-r border-stone-300 dark:border-zinc-700">WAIST</th>
+                          <th className="py-2.5 px-2 font-semibold tracking-wider border-r border-stone-300 dark:border-zinc-700">LEG OPENING</th>
+                          <th className="py-2.5 px-2 font-semibold tracking-wider">LENGTH</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-300 dark:divide-zinc-700 font-mono tabular-nums text-[#111111] dark:text-zinc-200">
+                        <tr>
+                          <td className="py-2.5 px-2 font-sans font-medium border-r border-stone-300 dark:border-zinc-700">M</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">30</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">19</td>
+                          <td className="py-2.5 px-2">40</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-2 font-sans font-medium border-r border-stone-300 dark:border-zinc-700">L</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">32</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">20</td>
+                          <td className="py-2.5 px-2">40</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-2 font-sans font-medium border-r border-stone-300 dark:border-zinc-700">XL</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">34</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">20</td>
+                          <td className="py-2.5 px-2">40</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-2 font-sans font-medium border-r border-stone-300 dark:border-zinc-700">XXL</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">36</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">20</td>
+                          <td className="py-2.5 px-2">40</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-2 font-sans font-medium border-r border-stone-300 dark:border-zinc-700">XXXL</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">38</td>
+                          <td className="py-2.5 px-2 border-r border-stone-300 dark:border-zinc-700">20</td>
+                          <td className="py-2.5 px-2">41</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-[11px] tracking-[0.16em] uppercase text-center text-stone-600 dark:text-zinc-400">
+                    All the measurements are in inches
+                  </p>
+                  <div className="border border-stone-200 dark:border-zinc-800 bg-white overflow-hidden">
+                    <img
+                      src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/assets/aistudio/WhatsApp_Image_2026-12-07_at_5.40.55_PM_af5752d4.jpeg`}
+                      alt="SPARTA Formal Flare Pant Size Chart"
+                      className="w-full h-auto object-contain"
+                    />
+                  </div>
+                </div>
               ) : (
                 <table className="w-full text-left text-xs sm:text-sm border-collapse">
                   <thead>
