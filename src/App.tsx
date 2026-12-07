@@ -23,6 +23,7 @@ import { AdminLayout } from './admin/AdminLayout';
 import { AdminLogin } from './admin/AdminLogin';
 import { AdminUser, getCurrentAdmin, logoutAdmin } from './services/authService';
 import { DemoPage } from './demo/DemoPage';
+import { MosaicRevealOverlay } from './components/MosaicRevealOverlay';
 
 const StoreShell: React.FC = () => {
   const { currentRoute, navigate, storeSettings } = useStore();
@@ -46,6 +47,7 @@ const StoreShell: React.FC = () => {
   if (currentRoute === 'demo') {
     return (
       <>
+        <MosaicRevealOverlay />
         <DemoPage />
         <CartDrawer />
         <ToastContainer />
@@ -83,6 +85,7 @@ const StoreShell: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#111111] dark:bg-[#08080A] dark:text-[#F5F4F0] transition-colors duration-200">
+      <MosaicRevealOverlay />
       <AnnouncementBar />
       <Navbar />
       <MobileMenuDrawer />

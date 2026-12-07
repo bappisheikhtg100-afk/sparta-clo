@@ -311,3 +311,27 @@
   }
 }
 
+@keyframes sparta-curtain-lift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(var(--tx, 0), var(--ty, -104%), 0);
+  }
+}
+
+.sparta-tile-panel {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+  animation-name: sparta-curtain-lift;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparta-tile-panel {
+    animation: none !important;
+    transform: translate3d(var(--tx, 0), var(--ty, -104%), 0);
+  }
+}

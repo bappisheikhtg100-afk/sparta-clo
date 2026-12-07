@@ -10,6 +10,7 @@ import {
   Ruler,
   X,
   Eye,
+  Shirt,
 } from 'lucide-react';
 import { formatBDT, getDisplayPrice, PRODUCTS, STORE_INFO } from '../data/storeData';
 import { useStore } from '../context/StoreContext';
@@ -17,6 +18,9 @@ import { SmartImage } from './SmartImage';
 import { ProductCard } from './ProductCard';
 import { getRealisticVisitorCount } from '../services/visitorEngine';
 import { trackMetaPixelEvent } from '../services/pixelService';
+import { CustomerMeasurements, detectGarmentFittingType } from '../fitting/fittingConfig';
+
+const VirtualFittingRoom = React.lazy(() => import('../fitting/VirtualFittingRoom'));
 
 export const ProductDetailView: React.FC = () => {
   const { selectedProduct, addToCart, navigate, products, storeSettings } = useStore();
@@ -27,6 +31,13 @@ export const ProductDetailView: React.FC = () => {
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isFittingRoomOpen, setIsFittingRoomOpen] = useState(false);
+  const [fittingMeasurements, setFittingMeasurements] = useState<CustomerMeasurements>({
+    heightCm: 176,
+    weightKg: 72,
+    fitPreference: 'regular',
+    bodyBuild: 'regular',
+  });
   const [liveVisitors, setLiveVisitors] = useState<number>(() =>
     selectedProduct ? getRealisticVisitorCount(selectedProduct.id) : 18
   );
@@ -160,6 +171,7 @@ export const ProductDetailView: React.FC = () => {
     setActiveImage(0);
     setQuantity(1);
     setValidationMsg(null);
+    setIsFittingRoomOpen(false);
     if (selectedProduct.colors && selectedProduct.colors.length > 0) {
       const firstColor =
         selectedProduct.colors.find((c) => c.inStock !== false) ||
@@ -217,6 +229,7 @@ export const ProductDetailView: React.FC = () => {
   const allSizesOutOfStock =
     selectedProduct.sizes.length > 0 &&
     selectedProduct.sizes.every((s) => selectedProduct.outOfStockSizes?.includes(s));
+  const garmentFittingType = detectGarmentFittingType(selectedProduct);
 
   const fitClass =
     selectedProduct.imageFit === 'contain'
@@ -287,6 +300,47 @@ export const ProductDetailView: React.FC = () => {
     if (!validateSelection()) return;
     addToCart(selectedProduct, selectedSize, selectedColor, currentPrice, quantity, false);
     navigate('checkout');
+  };
+
+  const handleConfirmFitting = ({
+    size,
+    color,
+    addToBag,
+  }: {
+    size: string;
+    color?: string;
+    addToBag: boolean;
+  }) => {
+    let resolvedColor = selectedColor;
+    if (color && selectedProduct.colors) {
+      const matchedSwatch = selectedProduct.colors.find((c) => c.name === color);
+      if (matchedSwatch) {
+        handleColorClick(matchedSwatch);
+        resolvedColor = matchedSwatch.name;
+      }
+    }
+
+    const isOutSize = selectedProduct.outOfStockSizes?.includes(size) ?? false;
+    if (size && !isOutSize) {
+      setSelectedSize(size);
+      setValidationMsg(null);
+      if (selectedProduct.sizeImages?.[size]) {
+        const targetUrl = selectedProduct.sizeImages[size];
+        const foundIdx = selectedProduct.images.indexOf(targetUrl);
+        if (foundIdx !== -1) {
+          setActiveImage(foundIdx);
+        }
+      }
+    }
+
+    setIsFittingRoomOpen(false);
+
+    if (addToBag && isAvailable && size && !isOutSize) {
+      const matchedSwatch = selectedProduct.colors?.find((c) => c.name === resolvedColor);
+      if (matchedSwatch?.inStock === false) return;
+      const { price: confirmedPrice } = getDisplayPrice(selectedProduct, size);
+      addToCart(selectedProduct, size, resolvedColor, confirmedPrice, quantity, true);
+    }
   };
 
   const relatedProducts = (products && products.length > 0 ? products : PRODUCTS)
@@ -603,6 +657,32 @@ export const ProductDetailView: React.FC = () => {
                 </p>
               )}
             </div>
+
+            {/* Virtual Fitting Studio Entry (Sweater & Formal Pant) */}
+            {garmentFittingType && (
+              <button
+                type="button"
+                onClick={() => setIsFittingRoomOpen(true)}
+                className="w-full min-h-[50px] px-4 py-2.5 mb-6 border border-stone-300 dark:border-zinc-700 bg-stone-100/80 dark:bg-zinc-900/60 hover:border-[#111111] dark:hover:border-[#F5F4F0] text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 border border-stone-300 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-950 flex items-center justify-center shrink-0">
+                    <Shirt className="w-4 h-4 text-[#111111] dark:text-[#F5F4F0]" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold tracking-wide text-[#111111] dark:text-[#F5F4F0]">
+                      Virtual Fitting Studio
+                    </p>
+                    <p className="text-[11px] text-stone-500 dark:text-zinc-400 truncate">
+                      On-model studio preview · Smart size &amp; drape guide
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#111111] dark:text-[#F5F4F0] border-b border-current pb-0.5 shrink-0">
+                  Try On
+                </span>
+              </button>
+            )}
 
             {/* Purchase Actions */}
             {isAvailable ? (
@@ -952,6 +1032,31 @@ export const ProductDetailView: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Lazy-Loaded 3D Virtual Fitting Room */}
+      {isFittingRoomOpen && garmentFittingType && (
+        <React.Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 bg-[#FAF9F6] dark:bg-[#08080A] flex flex-col items-center justify-center">
+              <div className="w-7 h-7 border-2 border-stone-300 dark:border-zinc-700 border-t-[#111111] dark:border-t-[#F5F4F0] rounded-full animate-spin mb-3" />
+              <p className="text-[11px] uppercase tracking-[0.2em] font-medium text-stone-600 dark:text-zinc-400">
+                Loading 3D Fitting Studio...
+              </p>
+            </div>
+          }
+        >
+          <VirtualFittingRoom
+            product={selectedProduct}
+            garmentType={garmentFittingType}
+            initialSize={selectedSize}
+            initialColor={selectedColor}
+            measurements={fittingMeasurements}
+            onMeasurementsChange={setFittingMeasurements}
+            onClose={() => setIsFittingRoomOpen(false)}
+            onConfirmSelection={handleConfirmFitting}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 };
