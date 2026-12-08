@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="border-t border-stone-200 dark:border-zinc-800 bg-[#FAF9F6] dark:bg-[#08080A] transition-colors duration-200">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-6 sm:pb-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-stone-200 dark:border-zinc-800">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
@@ -187,6 +187,19 @@ export const Footer: React.FC = () => {
               Atelier Portal
             </button>
           </div>
+        </div>
+
+        {/* Oversized Architectural Brand Wordmark (Exact Official Logotype) */}
+        <div
+          aria-hidden="true"
+          className="mt-10 sm:mt-12 overflow-hidden select-none pointer-events-none"
+        >
+          <img
+            src={theme === 'dark' ? MEDIA_ASSETS.logoWhite : MEDIA_ASSETS.logoBlack}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="w-full max-w-[1080px] h-auto object-contain object-left opacity-[0.15] transition-opacity duration-200"
+          />
         </div>
       </div>
     </footer>
